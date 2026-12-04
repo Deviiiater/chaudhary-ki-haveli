@@ -71,7 +71,46 @@ export function BookingsListPage() {
         </CardHeader>
 
         <CardContent>
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className="space-y-3 md:hidden">
+            {filtered.map((b) => (
+              <Link
+                key={b.id}
+                to={`/bookings/${b.id}`}
+                className="block rounded-xl border bg-white p-3.5 shadow-sm active:bg-muted/40"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-primary">{b.booking_number}</p>
+                    <p className="truncate text-sm font-semibold text-foreground">{b.event_name}</p>
+                  </div>
+                  <BookingStatusBadge status={b.status} />
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {b.customer?.full_name} • {b.customer?.mobile}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {formatDate(b.event_date)} • {formatTime12(b.start_time)} – {formatTime12(b.end_time)}
+                </p>
+                <div className="mt-2.5 flex items-center justify-between border-t pt-2 text-xs">
+                  <span>
+                    Payable: <strong className="tabular-nums">{formatINR(b.financials.total_payable)}</strong>
+                  </span>
+                  <span className="tabular-nums font-bold text-destructive">
+                    Bal: {formatINR(b.financials.remaining_balance)}
+                  </span>
+                </div>
+              </Link>
+            ))}
+            {filtered.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                No bookings match your filters.
+              </p>
+            )}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-xs uppercase text-muted-foreground">

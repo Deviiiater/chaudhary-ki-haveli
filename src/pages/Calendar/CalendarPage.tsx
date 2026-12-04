@@ -202,9 +202,9 @@ export function CalendarPage() {
                     <div key={d}>{d}</div>
                   ))}
                 </div>
-                <div className="grid grid-cols-7 gap-1.5">
+                <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                   {monthDays.map((cell, idx) => {
-                    if (!cell.iso) return <div key={`empty-${idx}`} className="h-20 rounded-lg bg-muted/20" />;
+                    if (!cell.iso) return <div key={`empty-${idx}`} className="h-14 rounded-lg bg-muted/20 sm:h-20" />;
                     const dayBookings = bookings.filter((b) => b.event_date === cell.iso);
                     const dayBlocked = blockedDates.filter((bd) => bd.block_date === cell.iso);
                     const isSelected = cell.iso === selectedDate;
@@ -212,12 +212,29 @@ export function CalendarPage() {
                       <button
                         key={cell.iso}
                         onClick={() => setSelectedDate(cell.iso!)}
-                        className={`flex h-20 flex-col items-start justify-between rounded-lg border p-1.5 text-left transition-colors ${
+                        className={`flex h-14 flex-col items-start justify-between rounded-lg border p-1 text-left transition-colors sm:h-20 sm:p-1.5 ${
                           isSelected ? 'border-primary ring-2 ring-primary/30 bg-primary/5' : 'bg-white hover:bg-muted/40'
                         }`}
                       >
-                        <span className="text-xs font-semibold">{cell.day}</span>
-                        <div className="w-full space-y-0.5 overflow-hidden">
+                        <span className="text-[11px] font-semibold sm:text-xs">{cell.day}</span>
+                        {/* Mobile compact dots */}
+                        <div className="flex flex-wrap gap-0.5 sm:hidden">
+                          {dayBlocked.length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />}
+                          {dayBookings.slice(0, 3).map((b) => (
+                            <span
+                              key={b.id}
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                b.status === 'confirmed'
+                                  ? 'bg-emerald-600'
+                                  : b.status === 'cancelled'
+                                  ? 'bg-red-500'
+                                  : 'bg-amber-500'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        {/* Desktop event pills */}
+                        <div className="hidden w-full space-y-0.5 overflow-hidden sm:block">
                           {dayBlocked.length > 0 && (
                             <div className="truncate rounded bg-rose-100 px-1 text-[10px] font-medium text-rose-800">
                               Blocked

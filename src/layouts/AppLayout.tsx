@@ -69,7 +69,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-background">
       {/* Desktop Sidebar */}
       <aside className="no-print hidden w-64 shrink-0 flex-col border-r bg-haveli-maroon text-white lg:flex">
         <div className="flex items-center gap-3 border-b border-white/15 px-5 py-4">
@@ -313,6 +313,9 @@ export function AppLayout() {
               <Button size="sm" className="hidden sm:inline-flex">
                 + New Booking
               </Button>
+              <Button size="sm" className="sm:hidden" aria-label="New Booking">
+                + Book
+              </Button>
             </Link>
           </div>
         </header>
@@ -322,7 +325,7 @@ export function AppLayout() {
         </main>
 
         {/* Mobile Bottom Quick Bar */}
-        <nav className="no-print fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t bg-card py-1.5 lg:hidden">
+        <nav className="no-print fixed bottom-0 left-0 right-0 z-30 grid grid-cols-4 border-t bg-card py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] lg:hidden">
           {[
             { to: '/dashboard', icon: LayoutDashboard, label: 'Home' },
             { to: '/bookings', icon: FileCheck2, label: 'Bookings' },

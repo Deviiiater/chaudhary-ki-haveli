@@ -190,7 +190,47 @@ export function CustomersPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className="space-y-3 md:hidden">
+            {filtered.map(({ customer, bookingCount, totalValue, outstanding }) => (
+              <div key={customer.id} className="rounded-xl border bg-white p-3.5 shadow-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{customer.full_name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {customer.customer_code} • {customer.mobile}
+                    </p>
+                  </div>
+                  <div className="flex gap-1">
+                    <Button variant="outline" size="sm" onClick={() => setSelectedCustomer(customer)}>
+                      <Eye className="h-3.5 w-3.5" />
+                    </Button>
+                    {canPerform(user?.role, 'edit_booking') && (
+                      <Button variant="outline" size="sm" onClick={() => openEditModal(customer)}>
+                        <Edit2 className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center justify-between border-t pt-2 text-xs">
+                  <span className="text-muted-foreground">
+                    {bookingCount} booking(s) • {formatINR(totalValue)}
+                  </span>
+                  <span className="tabular-nums font-bold text-destructive">
+                    Due: {formatINR(outstanding)}
+                  </span>
+                </div>
+              </div>
+            ))}
+            {filtered.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                No matching customers found.
+              </p>
+            )}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-xs uppercase text-muted-foreground">
