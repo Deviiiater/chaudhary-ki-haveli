@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Lock, Mail, PlayCircle, ShieldAlert } from 'lucide-react';
+import { Building2, CheckCircle2, Download, Laptop, Lock, Mail, PlayCircle, ShieldAlert, Smartphone } from 'lucide-react';
 import { toast } from 'sonner';
 import { isSupabaseConfigured } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePwaInstall } from '@/hooks/usePwaInstall';
 import { forgotPasswordSchema, loginSchema } from '@/schemas/validation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,10 +18,12 @@ type ForgotFormValues = { email: string };
 
 export function LoginPage() {
   const { signIn, sendPasswordReset, enterDemoMode } = useAuth();
+  const { canPrompt, isInstalled, isIOS, promptInstall } = usePwaInstall();
   const navigate = useNavigate();
   const [mode, setMode] = useState<'login' | 'forgot'>('login');
   const [demoRole, setDemoRole] = useState<UserRole>('super_admin');
   const [submitting, setSubmitting] = useState(false);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
 
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -216,6 +219,76 @@ export function LoginPage() {
                     Launch Demo
                   </Button>
                 </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Desktop & Mobile App Install / Download Card */}
+        <Card className="border-border/80 bg-card/80">
+          <CardContent className="p-4">
+            {isInstalled ? (
+              <div className="flex items-center justify-center gap-2 text-xs font-medium text-emerald-700">
+                <CheckCircle2 className="h-4 w-4" />
+                Installed as Desktop / Mobile App
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">
+                      Install / Download App
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Use on Windows, Mac, Android &amp; iPhone
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0"
+                    onClick={async () => {
+                      if (canPrompt) {
+                        const res = await promptInstall();
+                        if (res === 'accepted') toast.success('App installed!');
+                      } else {
+                        setShowInstallHelp((v) => !v);
+                      }
+                    }}
+                  >
+                    <Download className="h-4 w-4" />
+                    Install App
+                  </Button>
+                </div>
+
+                {showInstallHelp && (
+                  <div className="rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground space-y-1.5">
+                    <div className="flex items-center gap-1.5 font-medium text-foreground">
+                      <Laptop className="h-3.5 w-3.5 text-primary" />
+                      Desktop (Chrome / Edge):
+                    </div>
+                    <p>
+                      Click the <strong>Install</strong> icon in the browser address bar (top-right) or
+                      open <strong>Menu (⋮) → Save and share → Install page as app</strong>.
+                    </p>
+                    <div className="flex items-center gap-1.5 pt-1 font-medium text-foreground">
+                      <Smartphone className="h-3.5 w-3.5 text-primary" />
+                      {isIOS ? 'iPhone / iPad (Safari):' : 'Mobile (Android / iPhone):'}
+                    </div>
+                    {isIOS ? (
+                      <p>
+                        Tap the <strong>Share</strong> button at the bottom of Safari, then choose{' '}
+                        <strong>Add to Home Screen</strong>.
+                      </p>
+                    ) : (
+                      <p>
+                        On Android Chrome, tap <strong>Menu (⋮) → Install app</strong>. On iPhone
+                        Safari, tap <strong>Share → Add to Home Screen</strong>.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </CardContent>
